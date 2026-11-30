@@ -99,6 +99,12 @@ Ako korisnik kaže da se nešto promijenilo, izmijeni skriptu.
   Mjere i geometrija se ne mijenjaju. Isto ime uvijek daje isti crtež, a bez imena raspored
   je osnovni.
 
+- Opcija `"kao_primjer": true` u ulaz.json crta strogo kao crtež iz školskog primjera:
+  bez oznaka hrapavosti na crtežu (samo N6 N7 N8 N9 u rubrici zaglavlja), bez kota žljeba
+  pod zupčanikom, oznaka gnijezda samo na desnom kraju, R2 na svim prelazima, zaglavlje
+  Datum / Obrad. / Stand. / Odobr. i „Лист 3, Л: 21“. Korisnik je ovo tražio za svoj crtež;
+  za drugare pitaj da li žele isto.
+
 ## 4. Provjeri prije slanja (obavezno)
 
 1. Pročitaj `preview.png` i pogledaj da se ništa ne preklapa: tekst preko linija, kote preko

@@ -581,7 +581,8 @@ def drawing(inp, r, out_pdf, out_png):
     xs = [X0]
     for d, l in segs: xs.append(xs[-1] + S(l))
     XE = xs[-1]; CH = S(2)
-    Rf = {1: 2, 2: 1, 3: 2, 4: 1}
+    EX = bool(inp.get('kao_primjer'))
+    Rf = {1: 2, 2: 2, 3: 2, 4: 2} if EX else {1: 2, 2: 1, 3: 2, 4: 1}
 
     def outline(sg):
         pts = [(X0, sg * (S(dS / 2) - CH)), (X0 + CH, sg * S(dS / 2))]
@@ -641,8 +642,9 @@ def drawing(inp, r, out_pdf, out_png):
     YA = AY + RT + V(17, 15, 20)
     L(X0, AY + r0 - CH + 1, X0, YA + 2); L(S1a, AY + 1, S1a, YA + 2); L(S1b, AY + 1, S1b, YA + 2)
     hdim(X0, S1a, YA, None, outside=True); T(X0 - 6, YA + 0.8, '5'); hdim(S1a, S1b, YA, fmt(r['klS']))
-    L(xs[2], AY + S(dZ / 2) + 2, xs[2], YA + 2); L(S2a, AY + 1, S2a, YA + 2); L(S2b, AY + 1, S2b, YA + 2)
-    hdim(xs[2], S2a, YA, None, outside=True); T(xs[2] - 6, YA + 0.8, '5'); hdim(S2a, S2b, YA, fmt(r['kl']))
+    if not EX:
+        L(xs[2], AY + S(dZ / 2) + 2, xs[2], YA + 2); L(S2a, AY + 1, S2a, YA + 2); L(S2b, AY + 1, S2b, YA + 2)
+        hdim(xs[2], S2a, YA, None, outside=True); T(xs[2] - 6, YA + 0.8, '5'); hdim(S2a, S2b, YA, fmt(r['kl']))
 
     def dia(x, d, b, txt):
         rr, rb = S(d / 2), S(b / 2) if b else 0
@@ -659,7 +661,7 @@ def drawing(inp, r, out_pdf, out_png):
     dia(xs[2] + S(LZ) * V(.5, .42, .6), dZ, r['b'], f'Ø{dZ}m6')
     dia((xs[3] + xs[4]) / 2, dC, 0, f'Ø{dC}')
     dia(xs[4] + S(seat) * V(.5, .4, .6), dA, 0, f'Ø{dA}k6')
-    leader(X0 + S(2.5), AY + S(3.2), X0 - V(6, 4, 10), AY + r0 * 0.5 + V(6, 4, 12), 'A4 JUS M.A5.210', side='left')
+    if not EX: leader(X0 + S(2.5), AY + S(3.2), X0 - V(6, 4, 10), AY + r0 * 0.5 + V(6, 4, 12), 'A4 JUS M.A5.210', side='left')
     leader(XE - S(2.5), AY + S(3.2), XE - V(8, 6, 12), AY + RT + V(9, 7, 13), 'A4 JUS M.A5.210', side='left')
     leader(X0 + CH / 2, AY - r0 + CH / 2, X0 - V(8, 6, 12), AY - r0 - V(8, 6, 12), '2/45°', side='left')
     leader(XE - CH / 2, AY - re + CH / 2, XE + V(4, 3, 6), AY - re - V(13, 9, 15), '2/45°', side='right')
@@ -675,8 +677,8 @@ def drawing(inp, r, out_pdf, out_png):
             T(x - 10, b_ + (0.8 if sg > 0 else -4.6), letter, size=12)
 
     cut(xs[2] + S(LZ) * V(.3, .22, .35), S(dZ / 2), 'A'); cut(X0 + S(LS) * V(.28, .2, .34), S(dS / 2), 'B')
-    rough(X0 + S(LS) * V(.72, .66, .8), AY + r0, 'N7'); rough(xs[1] + S(LA) * V(.62, .55, .78), AY + S(dA / 2), 'N6')
-    rough(xs[2] + S(LZ) * V(.72, .66, .8), AY + S(dZ / 2), 'N7'); rough(xs[4] + S(4), AY + re, 'N6')
+    if not EX: rough(X0 + S(LS) * V(.72, .66, .8), AY + r0, 'N7'); rough(xs[1] + S(LA) * V(.62, .55, .78), AY + S(dA / 2), 'N6')
+    if not EX: rough(xs[2] + S(LZ) * V(.72, .66, .8), AY + S(dZ / 2), 'N7'); rough(xs[4] + S(4), AY + re, 'N6')
 
     def section(cx, cy, Dd, b, t, label):
         Rr, bb, tt = S(Dd / 2), S(b), S(t); al = math.asin(bb / 2 / Rr)
@@ -690,7 +692,7 @@ def drawing(inp, r, out_pdf, out_png):
         vdim(cy - bb / 2, cy + bb / 2, cx - Rr - 10, f'{b}P8', xr1=xl, xr2=xl)
         hdim(cx - Rr + tt, cx + Rr, cy - Rr - 9, lambda x_, y_: tol(x_, y_, fmt(rnd(Dd - t, 1)), '0', '−0,2'),
              yr1=cy - bb / 2, yr2=cy)
-        rough_leader(cx - Rr + tt, cy + min(2.5, bb / 4), cx - Rr - 4, cy + max(Rr - 2, bb / 2 + textw(f'{b}P8') + 8), 'N8')
+        if not EX: rough_leader(cx - Rr + tt, cy + min(2.5, bb / 4), cx - Rr - 4, cy + max(Rr - 2, bb / 2 + textw(f'{b}P8') + 8), 'N8')
 
     cyS = min(V(84, 78, 86), Y2 - 12 - S(dZ / 2) - 8)
     secs = [(dS, r['bS'], r['tS'], 'B-B'), (dZ, r['b'], r['t'], 'A-A')]
@@ -710,9 +712,10 @@ def drawing(inp, r, out_pdf, out_png):
         T(29, y - 5, n_, size=8.5, va='center'); T(45.5, y - 2.5, sd(u), size=8, va='center'); T(45.5, y - 7.5, sd(lo), size=8, va='center')
 
     gx, gy = V(318, 296, 330), V(74, 70, 82)
-    rough(gx, gy, 'N9'); T(gx + 7, gy + 1, '(', size=20, ha='left')
-    for i, nn in enumerate(['N6', 'N7', 'N8']): rough(gx + 15 + i * 11, gy, nn)
-    T(gx + 45, gy + 1, ')', size=20, ha='left')
+    if not EX:
+        rough(gx, gy, 'N9'); T(gx + 7, gy + 1, '(', size=20, ha='left')
+        for i, nn in enumerate(['N6', 'N7', 'N8']): rough(gx + 15 + i * 11, gy, nn)
+        T(gx + 45, gy + 1, ')', size=20, ha='left')
 
     mass = sum(math.pi / 4 * d * d * l for d, l in segs) * 7.85e-6
     bx, by = 230, 10
@@ -724,7 +727,14 @@ def drawing(inp, r, out_pdf, out_png):
 
     ax.add_patch(plt.Rectangle((bx, by), 180, 56, fill=False, lw=TH))
     cell(bx, by + 48, 55, 8, 'Толеранције слободних мјера:', 'JUS M.A1.420', 9)
-    cell(bx + 55, by + 48, 45, 8, 'Површинска храпавост:', 'N9 (N6, N7, N8)', 9)
+    if EX:
+        cell(bx + 55, by + 48, 45, 8, 'Површинска храпавост:')
+        for i, nn in enumerate(['N6', 'N7', 'N8', 'N9']):
+            h_ = 1.7; x_, y_ = bx + 59 + i * 10.5, by + 49
+            L(x_ - h_ * .577, y_ + h_, x_, y_); L(x_, y_, x_ + 2 * h_ * .577, y_ + 2 * h_); L(x_ - h_ * .577, y_ + h_, x_ + h_ * .577, y_ + h_)
+            T(x_ + 2.4, y_ + 0.3, nn, size=6.5, ha='left')
+    else:
+        cell(bx + 55, by + 48, 45, 8, 'Површинска храпавост:', 'N9 (N6, N7, N8)', 9)
     cell(bx + 100, by + 48, 80, 8, 'Површинска заштита:', '—', 9)
     cell(bx, by + 40, 100, 8, 'Материјал:', f"Č.{r['mat']}", 10)
     cell(bx + 100, by + 40, 80, 8, 'Термичка обрада:', '—', 9)
@@ -736,15 +746,21 @@ def drawing(inp, r, out_pdf, out_png):
     cell(bx + 100, by + 32, 25, 8, 'Формат:', 'A3', 9)
     cell(bx + 125, by + 32, 30, 8, 'Маса:', f'{mass:.1f} kg'.replace('.', ','), 9)
     cell(bx + 155, by + 32, 25, 8, 'Размјера:', scale_txt, 9)
-    for i, lab in enumerate(['Датум', 'Обрадио', 'Прегледао', 'Одобрио']):
+    labs_ = ['Датум', 'Обрад.', 'Станд.', 'Одобр.'] if EX else ['Датум', 'Обрадио', 'Прегледао', 'Одобрио']
+    for i, lab in enumerate(labs_):
         y = by + 24 - i * 6
         cell(bx, y, 20, 6); T(bx + 1, y + 1.6, lab, size=7, ha='left'); cell(bx + 20, y, 40, 6); cell(bx + 60, y, 40, 6)
     if inp.get('ime'): T(bx + 40, by + 19.6, inp['ime'], size=7.5)
-    T(bx + 30, by + 26.8, 'Име и презиме', size=6.5); T(bx + 80, by + 26.8, 'Потпис', size=6.5)
+    if not EX:
+        T(bx + 30, by + 26.8, 'Име и презиме', size=6.5); T(bx + 80, by + 26.8, 'Потпис', size=6.5)
     cell(bx, by, 100, 6, None, inp.get('skola', 'ЈУ ТЕХНИЧКА ШКОЛА ГРАДИШКА'), 8.5)
     cell(bx + 100, by + 12, 80, 20, 'Назив:'); T(bx + 140, by + 19, 'ВРАТИЛО I', size=17)
     cell(bx + 100, by, 60, 12, 'Ознака:', 'МАШИНСКИ ЕЛЕМЕНТИ', 9)
-    cell(bx + 160, by, 20, 12, 'Лист:', '1/1', 9)
+    if EX:
+        cell(bx + 160, by, 20, 12, 'Лист:'); T(bx + 176, by + 6.6, '3', size=9, ha='right')
+        L(bx + 160, by + 5.5, bx + 180, by + 5.5); T(bx + 161, by + 1.4, 'Л:', size=6, ha='left'); T(bx + 176, by + 1.2, '21', size=9, ha='right')
+    else:
+        cell(bx + 160, by, 20, 12, 'Лист:', '1/1', 9)
     fig.savefig(out_pdf); fig.savefig(out_png, dpi=150)
     return dict(segs=segs, Ltot=Ltot, scale=scale_txt, mass=round(mass, 2))
 
