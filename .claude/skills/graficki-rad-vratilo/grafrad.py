@@ -674,7 +674,7 @@ def drawing(inp, r, out_pdf, out_png):
     for i, side, dx, dy in ((1, 'right', 10, 11), (2, 'left', -10, 12), (3, 'left', -10, 12), (4, 'right', 8, 18)):
         rmin = S(min(segs[i - 1][0], segs[i][0]) / 2)
         xx = xs[i] + (S(0.6) if segs[i][0] < segs[i - 1][0] else -S(0.6))
-        leader(xx, AY - rmin - S(1), xs[i] + dx * V(1, .8, 1.3), AY - rmin - dy * V(1, .85, 1.25), f'R{Rf[i]}', side=side)
+        leader(xx, AY - rmin - S(1), xs[i] + dx * V(1, .8, 1.3), max(AY - rmin - dy * V(1, .85, 1.25), Y1 + 10), f'R{Rf[i]}', side=side)
 
     def cut(x, rr, letter):
         for sg in (1, -1):
