@@ -568,6 +568,9 @@ def drawing(inp, r, out_pdf, out_png):
     dS, dA, dZ, dC = r['dS'], r['dA'], r['dZ'], r['dColl']
     a = r['a']; LS = r['klS'] + 10; LZ = r['kl'] + 10
     seat = min(30, 2 * (a - LZ / 2 - 8))
+    if seat < 14:
+        LZ = r['kl']; seat = min(30, 2 * (a - LZ / 2 - 8))
+    soff = min(5, (LZ - r['kl']) / 2)
     coll = a - LZ / 2 - seat / 2
     if seat < 14:
         raise SystemExit(f'Sjedište ležaja bi bilo {seat} mm (< 14): rastojanje ležaja je premalo za glavčinu {LZ} mm – pitaj korisnika.')
@@ -623,7 +626,7 @@ def drawing(inp, r, out_pdf, out_png):
         ax.add_patch(Arc((xb - rr, AY), 2 * rr, 2 * rr, theta1=-90, theta2=90, lw=TH))
         L(xa + rr, AY + rr, xb - rr, AY + rr, 'thick'); L(xa + rr, AY - rr, xb - rr, AY - rr, 'thick')
 
-    S1a, S1b = X0 + S(5), X0 + S(5 + r['klS']); S2a, S2b = xs[2] + S(5), xs[2] + S(5 + r['kl'])
+    S1a, S1b = X0 + S(5), X0 + S(5 + r['klS']); S2a, S2b = xs[2] + S(soff), xs[2] + S(soff + r['kl'])
     slot(S1a, S1b, r['bS']); slot(S2a, S2b, r['b'])
 
     def chole(xf, dn):
@@ -647,7 +650,7 @@ def drawing(inp, r, out_pdf, out_png):
     hdim(X0, S1a, YA, None, outside=True); T(X0 - 6, YA + 0.8, '5'); hdim(S1a, S1b, YA, fmt(r['klS']))
     if not EX:
         L(xs[2], AY + S(dZ / 2) + 2, xs[2], YA + 2); L(S2a, AY + 1, S2a, YA + 2); L(S2b, AY + 1, S2b, YA + 2)
-        hdim(xs[2], S2a, YA, None, outside=True); T(xs[2] - 6, YA + 0.8, '5'); hdim(S2a, S2b, YA, fmt(r['kl']))
+        (soff > 0) and (hdim(xs[2], S2a, YA, None, outside=True) or T(xs[2] - 6, YA + 0.8, fmt(soff))); hdim(S2a, S2b, YA, fmt(r['kl']))
 
     def dia(x, d, b, txt):
         rr, rb = S(d / 2), S(b / 2) if b else 0

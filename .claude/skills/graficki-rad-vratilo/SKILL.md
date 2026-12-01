@@ -90,6 +90,8 @@ Ako korisnik kaže da se nešto promijenilo, izmijeni skriptu.
   - Spojnica: dužina klina + 10.
   - Zupčanik: dužina klina + 10, na sredini između ležaja.
   - Sjedište ležaja B: 30 mm (manje ako nema mjesta).
+  - Ako ni tako nema mjesta (malo l₁), dio pod zupčanikom = dužina klina (kao u školskom
+    primjeru), da sredine ležaja ostanu tačno na l₁.
   - Naslon: prečnik d_Z + 5, zaokružen na 5 mm. Širina mu je tolika da sredine ležaja
     budu na l₁.
   - Ležaj A: na Ø_A dijelu, isto l₁/2 od sredine zupčanika.
