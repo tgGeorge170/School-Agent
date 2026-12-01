@@ -147,7 +147,7 @@ def calc(inp):
     while True:
         k = check(r, dZ, alloyed)
         r['tries'].append((dZ, k['S'], k))
-        if k['S'] >= 1.5: break
+        if k['S'] >= 1.5 or not inp.get('povecaj_dz', False): break
         dZ = next_std(dZ + 0.5)
     r['dZ'] = dZ; r.update(k)
     T0 = rnd(inp['P'] * 1e6 / r['w'])
@@ -400,8 +400,11 @@ def steps_doc(inp, r, out):
       s=r['tD'], x1=M(r['xi1']), x2=M(r['xi2']), bk=M(r['bk']), tu=M(r['tu']), R=M(r['St']))
     E(r'S = \frac{S_\sigma\cdot S_\tau}{\sqrt{S_\sigma^2 + S_\tau^2}} = \frac{«a»\cdot «b»}{\sqrt{«a»^2 + «b»^2}} = «R»',
       a=M(r['Ss']), b=M(r['St']), R=M(r['S']))
-    P('\\- што задовољава јер S треба да буде: ' + IM(r'S = 1{,}5 \div 3') if r['S'] <= 3 else
-      '\\- S је веће од 3: вратило задовољава услов чврстоће, али је предимензионисано.')
+    if r['S'] < 1.5:
+        box('Crveno', '\\- ' + IM(r'S = «s» < 1{,}5', s=M(r['S'])) + ' - НЕ ЗАДОВОЉАВА јер S треба да буде: ' + IM(r'S = 1{,}5 \div 3'))
+    else:
+        P('\\- што задовољава јер S треба да буде: ' + IM(r'S = 1{,}5 \div 3') if r['S'] <= 3 else
+          '\\- S је веће од 3: вратило задовољава услов чврстоће, али је предимензионисано.')
     H(3, f"3.9. За пречник вратила d = {d} mm мјере клина износе: {r['b']} x {r['h']} x {r['kl']} - JUS M.C2.060")
     P(f"Усвајам стандардну дужину клина: l = {r['kl']} mm (за d = {r['klrow'].replace('–', ' - ')} mm).")
     H(3, '3.10. Дубина жљеба у вратилу: ' + f"t = {fmt(r['t'])} mm")
@@ -581,7 +584,7 @@ def drawing(inp, r, out_pdf, out_png):
     xs = [X0]
     for d, l in segs: xs.append(xs[-1] + S(l))
     XE = xs[-1]; CH = S(2)
-    EX = bool(inp.get('kao_primjer'))
+    EX = bool(inp.get('kao_primjer', True))
     Rf = {1: 2, 2: 2, 3: 2, 4: 2} if EX else {1: 2, 2: 1, 3: 2, 4: 1}
 
     def outline(sg):

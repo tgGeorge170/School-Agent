@@ -62,8 +62,9 @@ Ako korisnik kaže da se nešto promijenilo, izmijeni skriptu.
 - P se pretvara u W, a moment iz Nm u Nmm. T sadrži K_A.
 - 1.5.1: d_i se računa preko σ_sd, poveća za 20% i zaokruži na **prvi veći** iz Tabele 1.
   Između prečnika po redoslijedu **S – A – Z** mora biti razlika od **najmanje 5 mm**.
-- Ako S ispod zupčanika ispadne < 1,5, d_Z se povećava na sljedeći standardni prečnik dok
-  ne zadovolji (korisnik je tako odlučio). U proračunu piše zašto.
+- Ako S ispod zupčanika ispadne < 1,5, d_Z **ostaje** kakav je po pravilu i u 3.8 se crvenim
+  napiše da NE ZADOVOLJAVA (tako je rekao profesor). Stara varijanta sa povećanjem d_Z
+  ostaje samo uz `"povecaj_dz": true` u ulaz.json.
 - Klin (Tabela 10): ako je d na granici reda, uzima se **manji** red (npr. 65 → 58–65).
 - Dužina klina iz sveske: 10–12→36, 13–17→40, 18–22→45, 23–30→50, 31–38→56, 39–44→63,
   45–50→70, 51–58→80, 59–65→90, 66–75→100, 76–85→110, 86–95→125, 96–110→140.
@@ -99,11 +100,10 @@ Ako korisnik kaže da se nešto promijenilo, izmijeni skriptu.
   Mjere i geometrija se ne mijenjaju. Isto ime uvijek daje isti crtež, a bez imena raspored
   je osnovni.
 
-- Opcija `"kao_primjer": true` u ulaz.json crta strogo kao crtež iz školskog primjera:
+- Crtež je po defaultu kao crtež iz školskog primjera (`"kao_primjer": false` vraća stari izgled):
   bez oznaka hrapavosti na crtežu (samo N6 N7 N8 N9 u rubrici zaglavlja), bez kota žljeba
   pod zupčanikom, oznaka gnijezda samo na desnom kraju, R2 na svim prelazima, zaglavlje
-  Datum / Obrad. / Stand. / Odobr. i „Лист 3, Л: 21“. Korisnik je ovo tražio za svoj crtež;
-  za drugare pitaj da li žele isto.
+  Datum / Obrad. / Stand. / Odobr. i „Лист 3, Л: 21“.
 
 ## 4. Provjeri prije slanja (obavezno)
 
