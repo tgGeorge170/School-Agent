@@ -71,6 +71,8 @@ Ako korisnik kaže da se nešto promijenilo, izmijeni skriptu.
 - α_K sa Slike 4 (za r/t ≤ 0,1 → 3,7), η_K = 0,65, ξ₁ iz Tabele 12 (interpolacija,
   ugljenični ili legirani), ξ₂ sa Slike 5 za R_m (kriva Rz = 10, kao u primjeru: 500 → 0,9).
 - Provjera: S = 1,5 ÷ 3, a p mora biti < 100 N/mm².
+- `"kl_z": <mm>` u ulaz.json prepisuje dužinu klina ispod zupčanika (kad učenik već ima svoj
+  obrazac sa drugom dužinom i treba mu samo crtež koji se slaže sa njim).
 
 **Crtež (JUS, ne ISO):**
 - Tolerancije slobodnih mjera JUS M.A1.420.

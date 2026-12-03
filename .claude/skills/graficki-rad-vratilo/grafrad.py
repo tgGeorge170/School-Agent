@@ -150,6 +150,7 @@ def calc(inp):
         if k['S'] >= 1.5 or not inp.get('povecaj_dz', False): break
         dZ = next_std(dZ + 0.5)
     r['dZ'] = dZ; r.update(k)
+    if inp.get('kl_z'): r['kl'] = inp['kl_z']
     T0 = rnd(inp['P'] * 1e6 / r['w'])
     r['T0'] = T0
     r['Ftk'] = rnd(2 * T0 * KA / dZ)
