@@ -107,7 +107,8 @@ Ako korisnik kaže da se nešto promijenilo, izmijeni skriptu.
 - Crtež je po defaultu kao crtež iz školskog primjera (`"kao_primjer": false` vraća stari izgled):
   bez oznaka hrapavosti na crtežu (samo N6 N7 N8 N9 u rubrici zaglavlja), bez kota žljeba
   pod zupčanikom, oznaka gnijezda samo na desnom kraju, R2 na svim prelazima, zaglavlje
-  Datum / Obrad. / Stand. / Odobr. i „Лист 3, Л: 21“.
+  zaglavlje nacrtano isto kao u školskom primjeru (tablica izmjena Ст. и./Измена/Датум/Име,
+  Датум/Обрад./Станд./Одобр., Изв. под./Замена за, „Лист 3, Л: 21“), sa podacima učenika.
 
 ## 4. Provjeri prije slanja (obavezno)
 

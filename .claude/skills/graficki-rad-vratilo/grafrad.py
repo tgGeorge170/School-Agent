@@ -732,42 +732,92 @@ def drawing(inp, r, out_pdf, out_png):
         if lab: T(x + 0.8, y + h - 0.6, lab, size=6, ha='left', va='top')
         if val: T(x + w / 2, y + h / 2 - 1.2, val, size=vs, va='center')
 
-    ax.add_patch(plt.Rectangle((bx, by), 180, 56, fill=False, lw=TH))
-    cell(bx, by + 48, 55, 8, 'Толеранције слободних мјера:', 'JUS M.A1.420', 9)
     if EX:
-        cell(bx + 55, by + 48, 45, 8, 'Површинска храпавост:')
+        f_, g_ = 180 / 1912, 60 / 640
+        X = lambda p: bx + (p - 78) * f_
+        Yp = lambda p: by + (640 - p) * g_
+
+        def box(x1, y1, x2, y2, lab=None, val=None, vs=9.5, vx=None, bold=False):
+            ax.add_patch(plt.Rectangle((X(x1), Yp(y2)), X(x2) - X(x1), Yp(y1) - Yp(y2), fill=False, lw=TN))
+            if lab: T(X(x1) + 0.7, Yp(y1) - 0.5, lab, size=6.5, ha='left', va='top')
+            if val:
+                ax.text(X(vx) if vx else (X(x1) + X(x2)) / 2, (Yp(y1) + Yp(y2)) / 2 - (1.0 if lab else 0), val,
+                        fontsize=vs, ha='center', va='center', fontweight='bold' if bold else 'normal')
+
+        ax.add_patch(plt.Rectangle((bx, by), 180, 60, fill=False, lw=TH))
+        box(78, 0, 636, 78, 'Толеранције слободних мера:', 'JUS M.A1.420', vx=300)
+        box(636, 0, 1087, 78, 'Површинска храпавост:')
         for i, nn in enumerate(['N6', 'N7', 'N8', 'N9']):
-            h_ = 1.7; x_, y_ = bx + 59 + i * 10.5, by + 49
+            h_ = 1.6; x_, y_ = X(790 + i * 75), Yp(76)
             L(x_ - h_ * .577, y_ + h_, x_, y_); L(x_, y_, x_ + 2 * h_ * .577, y_ + 2 * h_); L(x_ - h_ * .577, y_ + h_, x_ + h_ * .577, y_ + h_)
-            T(x_ + 2.4, y_ + 0.3, nn, size=6.5, ha='left')
+            T(x_ + 0.2, y_ + h_ + 0.3, nn, size=6, ha='center')
+        box(1087, 0, 1990, 78, 'Површинска заштита:')
+        box(78, 78, 1087, 163, 'Материјал:', f"Č.{r['mat']}", vx=380)
+        box(1087, 78, 1990, 163, 'Термичка обрада:')
+        box(78, 163, 263, 250)
+        px_, py_ = X(90), Yp(232)
+        ax.add_patch(Polygon([(px_, py_ + 0.6), (px_ + 6, py_), (px_ + 6, py_ + 4.2), (px_, py_ + 3.6)], closed=True, fill=False, lw=TN))
+        ax.add_patch(Circle((X(210), py_ + 2.1), 2.4, fill=False, lw=TH)); ax.add_patch(Circle((X(210), py_ + 2.1), 1.1, fill=False, lw=TN))
+        box(263, 163, 1087, 250, 'Бр.комада:', '1')
+        box(1087, 163, 1407, 250, 'Формат:', 'A3')
+        box(1407, 163, 1700, 250, 'Маса:', f'{mass:.1f} kg'.replace('.', ','))
+        box(1700, 163, 1990, 250, 'Размера:', scale_txt, vx=1900)
+        rows = [250, 293, 338, 382, 425, 468, 512, 555, 598]
+        for y1, y2 in zip(rows, rows[1:]):
+            for xa, xb in ((78, 157), (157, 423), (423, 555), (555, 636)): box(xa, y1, xb, y2)
+        for (xa, xb), lab in zip(((78, 157), (157, 423), (423, 555), (555, 636)), ('Ст. и.', 'Измена', 'Датум', 'Име')):
+            box(xa, 598, xb, 640); T((X(xa) + X(xb)) / 2, Yp(632), lab, size=7)
+        for (y1, y2), lab in zip(zip(rows[:6], rows[1:6]), ('Датум', 'Обрад.', '', 'Станд.', 'Одобр.')):
+            box(636, y1, 742, y2); T(X(638), Yp(y2) + 0.8, lab, size=7, ha='left')
+            if lab == 'Датум': box(742, y1, 1087, y2)
+            else: box(742, y1, 900, y2); box(900, y1, 1087, y2)
+        if inp.get('ime'): T((X(742) + X(900)) / 2, Yp(330), inp['ime'], size=max(5, min(7, 7 * 13.5 / max(1, textw(inp['ime'], 7)))))
+        box(636, 468, 1087, 640)
+        sk = inp.get('skola', 'ЈУ ТЕХНИЧКА ШКОЛА\nГРАДИШКА')
+        ax.text((X(636) + X(1087)) / 2, Yp(555), sk, fontsize=8.5, fontweight='bold', ha='center', va='center', linespacing=1.6)
+        box(1087, 250, 1990, 468, 'Назив:'); T((X(1087) + X(1990)) / 2 + 3, Yp(395), 'ВРАТИЛО I', size=20)
+        box(1087, 468, 1858, 598, 'Ознака:', 'МАШИНСКИ ЕЛЕМЕНТИ', bold=True)
+        box(1858, 468, 1990, 555, 'Лист:'); T(X(1975), Yp(540), '3', size=9.5, ha='right')
+        box(1858, 555, 1990, 598); T(X(1862), Yp(590), 'Л:', size=6.5, ha='left'); T(X(1975), Yp(592), '21', size=9.5, ha='right')
+        box(1087, 598, 1540, 640); T(X(1092), Yp(632), 'Изв. под.', size=7, ha='left')
+        box(1540, 598, 1990, 640); T(X(1545), Yp(632), 'Замена за:', size=7, ha='left')
     else:
-        cell(bx + 55, by + 48, 45, 8, 'Површинска храпавост:', 'N9 (N6, N7, N8)', 9)
-    cell(bx + 100, by + 48, 80, 8, 'Површинска заштита:', '—', 9)
-    cell(bx, by + 40, 100, 8, 'Материјал:', f"Č.{r['mat']}", 10)
-    cell(bx + 100, by + 40, 80, 8, 'Термичка обрада:', '—', 9)
-    cell(bx, by + 32, 16, 8)
-    px, py = bx + 2, by + 34
-    ax.add_patch(Polygon([(px, py + 1), (px + 6, py), (px + 6, py + 4), (px, py + 3)], closed=True, fill=False, lw=TN))
-    ax.add_patch(Circle((px + 10.5, py + 2), 2, fill=False, lw=TN)); ax.add_patch(Circle((px + 10.5, py + 2), 1, fill=False, lw=TN))
-    cell(bx + 16, by + 32, 84, 8, 'Бр. комада:', '1', 9)
-    cell(bx + 100, by + 32, 25, 8, 'Формат:', 'A3', 9)
-    cell(bx + 125, by + 32, 30, 8, 'Маса:', f'{mass:.1f} kg'.replace('.', ','), 9)
-    cell(bx + 155, by + 32, 25, 8, 'Размјера:', scale_txt, 9)
-    labs_ = ['Датум', 'Обрад.', 'Станд.', 'Одобр.'] if EX else ['Датум', 'Обрадио', 'Прегледао', 'Одобрио']
-    for i, lab in enumerate(labs_):
-        y = by + 24 - i * 6
-        cell(bx, y, 20, 6); T(bx + 1, y + 1.6, lab, size=7, ha='left'); cell(bx + 20, y, 40, 6); cell(bx + 60, y, 40, 6)
-    if inp.get('ime'): T(bx + 40, by + 19.6, inp['ime'], size=7.5)
-    if not EX:
-        T(bx + 30, by + 26.8, 'Име и презиме', size=6.5); T(bx + 80, by + 26.8, 'Потпис', size=6.5)
-    cell(bx, by, 100, 6, None, inp.get('skola', 'ЈУ ТЕХНИЧКА ШКОЛА ГРАДИШКА'), 8.5)
-    cell(bx + 100, by + 12, 80, 20, 'Назив:'); T(bx + 140, by + 19, 'ВРАТИЛО I', size=17)
-    cell(bx + 100, by, 60, 12, 'Ознака:', 'МАШИНСКИ ЕЛЕМЕНТИ', 9)
-    if EX:
-        cell(bx + 160, by, 20, 12, 'Лист:'); T(bx + 176, by + 6.6, '3', size=9, ha='right')
-        L(bx + 160, by + 5.5, bx + 180, by + 5.5); T(bx + 161, by + 1.4, 'Л:', size=6, ha='left'); T(bx + 176, by + 1.2, '21', size=9, ha='right')
-    else:
-        cell(bx + 160, by, 20, 12, 'Лист:', '1/1', 9)
+        ax.add_patch(plt.Rectangle((bx, by), 180, 56, fill=False, lw=TH))
+        cell(bx, by + 48, 55, 8, 'Толеранције слободних мјера:', 'JUS M.A1.420', 9)
+        if EX:
+            cell(bx + 55, by + 48, 45, 8, 'Површинска храпавост:')
+            for i, nn in enumerate(['N6', 'N7', 'N8', 'N9']):
+                h_ = 1.7; x_, y_ = bx + 59 + i * 10.5, by + 49
+                L(x_ - h_ * .577, y_ + h_, x_, y_); L(x_, y_, x_ + 2 * h_ * .577, y_ + 2 * h_); L(x_ - h_ * .577, y_ + h_, x_ + h_ * .577, y_ + h_)
+                T(x_ + 2.4, y_ + 0.3, nn, size=6.5, ha='left')
+        else:
+            cell(bx + 55, by + 48, 45, 8, 'Површинска храпавост:', 'N9 (N6, N7, N8)', 9)
+        cell(bx + 100, by + 48, 80, 8, 'Површинска заштита:', '—', 9)
+        cell(bx, by + 40, 100, 8, 'Материјал:', f"Č.{r['mat']}", 10)
+        cell(bx + 100, by + 40, 80, 8, 'Термичка обрада:', '—', 9)
+        cell(bx, by + 32, 16, 8)
+        px, py = bx + 2, by + 34
+        ax.add_patch(Polygon([(px, py + 1), (px + 6, py), (px + 6, py + 4), (px, py + 3)], closed=True, fill=False, lw=TN))
+        ax.add_patch(Circle((px + 10.5, py + 2), 2, fill=False, lw=TN)); ax.add_patch(Circle((px + 10.5, py + 2), 1, fill=False, lw=TN))
+        cell(bx + 16, by + 32, 84, 8, 'Бр. комада:', '1', 9)
+        cell(bx + 100, by + 32, 25, 8, 'Формат:', 'A3', 9)
+        cell(bx + 125, by + 32, 30, 8, 'Маса:', f'{mass:.1f} kg'.replace('.', ','), 9)
+        cell(bx + 155, by + 32, 25, 8, 'Размјера:', scale_txt, 9)
+        labs_ = ['Датум', 'Обрад.', 'Станд.', 'Одобр.'] if EX else ['Датум', 'Обрадио', 'Прегледао', 'Одобрио']
+        for i, lab in enumerate(labs_):
+            y = by + 24 - i * 6
+            cell(bx, y, 20, 6); T(bx + 1, y + 1.6, lab, size=7, ha='left'); cell(bx + 20, y, 40, 6); cell(bx + 60, y, 40, 6)
+        if inp.get('ime'): T(bx + 40, by + 19.6, inp['ime'], size=7.5)
+        if not EX:
+            T(bx + 30, by + 26.8, 'Име и презиме', size=6.5); T(bx + 80, by + 26.8, 'Потпис', size=6.5)
+        cell(bx, by, 100, 6, None, inp.get('skola', 'ЈУ ТЕХНИЧКА ШКОЛА ГРАДИШКА'), 8.5)
+        cell(bx + 100, by + 12, 80, 20, 'Назив:'); T(bx + 140, by + 19, 'ВРАТИЛО I', size=17)
+        cell(bx + 100, by, 60, 12, 'Ознака:', 'МАШИНСКИ ЕЛЕМЕНТИ', 9)
+        if EX:
+            cell(bx + 160, by, 20, 12, 'Лист:'); T(bx + 176, by + 6.6, '3', size=9, ha='right')
+            L(bx + 160, by + 5.5, bx + 180, by + 5.5); T(bx + 161, by + 1.4, 'Л:', size=6, ha='left'); T(bx + 176, by + 1.2, '21', size=9, ha='right')
+        else:
+            cell(bx + 160, by, 20, 12, 'Лист:', '1/1', 9)
     fig.savefig(out_pdf); fig.savefig(out_png, dpi=150)
     return dict(segs=segs, Ltot=Ltot, scale=scale_txt, mass=round(mass, 2))
 
