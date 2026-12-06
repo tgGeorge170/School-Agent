@@ -433,6 +433,29 @@ def steps_doc(inp, r, out):
     MNS = 'http://schemas.openxmlformats.org/officeDocument/2006/math'
     from lxml import etree
     word = re.compile(r'^[\w,]+$')
+    def mrun(txt):
+        r_ = etree.SubElement(etree.Element('x'), f'{{{MNS}}}r')
+        rp_ = etree.SubElement(r_, f'{{{MNS}}}rPr'); st_ = etree.SubElement(rp_, f'{{{MNS}}}sty'); st_.set(f'{{{MNS}}}val', 'p')
+        t_ = etree.SubElement(r_, f'{{{MNS}}}t'); t_.text = txt
+        return r_
+    for dnode in list(D.element.body.iter(f'{{{MNS}}}d')):
+        par = dnode.getparent()
+        if par is None: continue
+        pr = dnode.find(f'{{{MNS}}}dPr')
+        beg, end = '(', ')'
+        if pr is not None:
+            bc = pr.find(f'{{{MNS}}}begChr'); ec = pr.find(f'{{{MNS}}}endChr')
+            if bc is not None: beg = bc.get(f'{{{MNS}}}val', '(')
+            if ec is not None: end = ec.get(f'{{{MNS}}}val', ')')
+        new = [mrun(beg)] if beg else []
+        es = dnode.findall(f'{{{MNS}}}e')
+        for j, e in enumerate(es):
+            if j: new.append(mrun(','))
+            new.extend(list(e))
+        if end: new.append(mrun(end))
+        idx = list(par).index(dnode)
+        par.remove(dnode)
+        for k, el in enumerate(new): par.insert(idx + k, el)
     def rt(e):
         if e is None or e.tag != f'{{{MNS}}}r': return None
         t = e.find(f'{{{MNS}}}t'); return t.text if t is not None else None
@@ -443,6 +466,10 @@ def steps_doc(inp, r, out):
             x, c, y = rt(kids[i]), rt(kids[i + 1]), rt(kids[i + 2])
             if x and c == ',' and y and x[-1].isdigit() and y[0].isdigit():
                 kids[i].find(f'{{{MNS}}}t').text = x + ',' + y
+                rp0 = kids[i].find(f'{{{MNS}}}rPr')
+                if rp0 is None:
+                    rp0 = etree.Element(f'{{{MNS}}}rPr'); kids[i].insert(0, rp0)
+                if rp0.find(f'{{{MNS}}}nor') is None: etree.SubElement(rp0, f'{{{MNS}}}nor')
                 parent.remove(kids[i + 1]); parent.remove(kids[i + 2]); del kids[i + 1:i + 3]
                 continue
             i += 1
