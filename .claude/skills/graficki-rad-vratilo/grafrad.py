@@ -224,7 +224,8 @@ def steps_doc(inp, r, out):
     from docx.oxml import OxmlElement
 
     def M(x, n=None):
-        return fmt(x, n).replace('−', '-').replace(',', '{,}')
+        v = fmt(x, n).replace('−', '-')
+        return '{' + v.replace(',', '{,}') + '}' if ',' in v else v
 
     md = []
 
